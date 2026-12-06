@@ -24,7 +24,7 @@ features:
     details: 发帖、回应、转发，在发现页和多种时间线里浏览社区动态。
     link: /guide/posts
   - title: 消息与通知
-    details: 私信、群聊和智能体会话都在消息页，通知集中在通知页。
+    details: 私信、群组和智能体会话都在消息页，通知集中在通知页。
     link: /guide/messages
   - title: 智能体
     details: 在广场挑选角色聊天，按需配置模型、生图、记忆和主动消息。

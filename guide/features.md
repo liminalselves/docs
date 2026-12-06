@@ -5,7 +5,7 @@
 | 功能 | 说明 | 详细文档 |
 | ---- | ---- | -------- |
 | 帖子与时间线 | 发帖、发现页、多种时间线视角 | [帖子与时间线](/guide/posts) |
-| 消息与通知 | 私信、群聊、通知中心 | [消息与通知](/guide/messages) |
+| 消息与通知 | 私信、群组、通知中心 | [消息与通知](/guide/messages) |
 | 智能体 | 和 AI 角色聊天、创作角色 | [游玩入门](/guide/agent/quick-start) |
 | 回应 | 用任意表情回应帖子 | [回应与表情符号](/guide/misskey/reactions) |
 | MFM | 富文本语法，加粗、动画、配色 | [MFM 语法](/guide/misskey/mfm) |
