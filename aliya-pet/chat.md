@@ -84,7 +84,7 @@ Aliya Pet 接入了阈界人格社区的智能体服务。登录社区账号后�
 | 生图 | 选择生图模型、自动生图张数 | [生图](/community/agent/chat#生图) |
 | 主动消息 | 让 Aliya 按条件主动发消息 | [主动消息](/community/agent/proactive) |
 | 记忆 | 开启便签压缩与管理长期记忆 | [记忆](/community/agent/memory) |
-| 世界书 | 查看角色背景设定条目 | [世界书](/community/agent/worldbook) |
+| 世界书 | 查看条目数量统计与命中提示开关（防剧透，不展开条目内容） | [世界书](/community/agent/worldbook) |
 | 规则 | 查看并开关角色规则 | [规则](/community/agent/rules) |
 | 表情包 | 开关本会话的专属与站点表情包（站点关闭该功能时自动隐藏） | [表情包](/community/agent/chat#表情包) |
 | 对话风格 | 切换回复语气与表达方式 | [对话风格](/community/agent/styles) |
@@ -101,8 +101,37 @@ Aliya Pet 接入了阈界人格社区的智能体服务。登录社区账号后�
 - **显示生成配图**：控制回复面板与记录页是否展示 AI 生成的配图卡片和生成按钮；关闭后不影响表情包和用户自己发送的图片。
 - **聊天背景**：Windows 端作用于对话面板卡片和记录窗口（保持桌宠外窗透明穿透不变），Android 端作用于主界面舞台和记录页（悬浮窗不显示背景）。可选：
   - **无背景**：默认纯暮石暗色底。
-  - **随时间流转**：按本地时间自动切换 5 个时段场景（清晨·轨道晨晓 / 昼间·深空培育室 / 黄昏·永恒黄昏 / 夜航·星舰观测室 / 深夜·星海月湾）。
+  - **随时间流转**：按本地时间自动切换 5 个时段场景（`05:00` 清晨·轨道晨晓、`09:00` 昼间·深空培育室、`17:00` 黄昏·永恒黄昏、`20:00` 夜航·星舰观测室、`23:00` 深夜·星海月湾）。
   - **动态场景（5 款）**：星夜、圆窗、涟漪、永恒黄昏、月海初雪，带轻量动效（省电模式或后台时自动冻结）。
   - **主题插画（4 款）**：星舰观测室、深空培育室、轨道晨晓、星海月湾。
   - **上传图片**：使用自定义图片，本地压缩后保存，支持更换或删除。
 - **背景暗化**：0%–80% 滑杆，压暗背景以保证台词和按钮清晰可读。
+
+部分内置主题插画与动态场景实际效果：
+
+<div class="doc-media-grid">
+  <figure class="doc-figure">
+    <img loading="lazy" decoding="async" src="/images/aliya-pet-bg-spaceport.webp" alt="轨道晨晓主题插画" />
+    <figcaption>主题插画：轨道晨晓</figcaption>
+  </figure>
+  <figure class="doc-figure">
+    <img loading="lazy" decoding="async" src="/images/aliya-pet-bg-moonsea.webp" alt="星海月湾主题插画" />
+    <figcaption>主题插画：星海月湾</figcaption>
+  </figure>
+  <figure class="doc-figure">
+    <img loading="lazy" decoding="async" src="/images/aliya-pet-bg-dusk.webp" alt="永恒黄昏动态场景" />
+    <figcaption>动态场景：永恒黄昏</figcaption>
+  </figure>
+  <figure class="doc-figure">
+    <img loading="lazy" decoding="async" src="/images/aliya-pet-bg-snow.webp" alt="月海初雪动态场景" />
+    <figcaption>动态场景：月海初雪</figcaption>
+  </figure>
+  <figure class="doc-figure">
+    <img loading="lazy" decoding="async" src="/images/aliya-pet-bg-starry.webp" alt="星夜动态场景" />
+    <figcaption>动态场景：星夜</figcaption>
+  </figure>
+  <figure class="doc-figure">
+    <img loading="lazy" decoding="async" src="/images/aliya-pet-bg-ripple.webp" alt="涟漪动态场景" />
+    <figcaption>动态场景：涟漪</figcaption>
+  </figure>
+</div>

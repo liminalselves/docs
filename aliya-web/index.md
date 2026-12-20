@@ -58,19 +58,29 @@ Aliya Web 是基于社区智能体的 Aliya 网页聊天终端，界面仿照原
 
 ### 消息区与操作
 
-- **富文本与媒体**：支持 Markdown、部分特效（如 `$[x2 放大]`）、全站表情（`:名字:` 内联显示）和角色专属表情包（独占一行）。图片点击可放大、滚轮缩放，向上滑动自动加载历史消息。
+- **富文本与媒体**：支持 Markdown、部分特效（如 `$[x2 放大]`）、全站表情（`:名字:` 内联显示）和角色专属表情包（独占一行）。图片点击可放大查看，支持滚轮缩放与拖拽移动，按 `Esc` 关闭；向上滑动自动加载历史消息。
 - **跨端兼容**：如果在 [Aliya Pet](/aliya-pet/) 和 Aliya Web 之间交替使用同一会话，桌宠生成的表演指令会自动过滤隐藏，不影响阅读。
 - **消息菜单**：电脑端右键或悬停消息右侧「⋯」按钮，手机端长按消息，可打开操作菜单：
   - **复制**：复制消息文本。
   - **编辑**：修改消息原文（只改内容，不重新生成回复）。
-  - **回溯到此处**：删除该条及之后的所有对话，并把该条内容放回输入框方便修改重发，**操作不可撤销**。
+  - **回溯到此处**（仅自己发出的消息）：删除该条及之后的所有对话，并把该条内容放回输入框方便修改重发，**操作不可撤销**。
   - **删除**：删除单条消息，无法恢复。
-- **停止输出与报错卡片**：等待 Aliya 回复期间点击「停止」可中止生成，刚发出的消息自动撤回输入框；模型调用报错时会直接在聊天流中显示报错卡片，可重试的错误附带「重试发送」按钮。
+
+![消息右键菜单](/images/aliya-web-message-menu.webp)
+
+- **停止输出与报错卡片**：等待 Aliya 回复期间点击「停止」可中止生成，刚发出的消息自动撤回输入框；模型调用报错时会直接在聊天流中显示报错卡片，可展开「详细信息」查看具体原因，可重试的错误附带「重试发送」按钮。若发送期间连接中断，提示卡片会提醒先刷新确认，避免重复发送。
+
+![模型调用失败与重试卡片](/images/aliya-web-error-card.webp)
 
 ### 驾驶舱面板与输入框
 
-- **面板区**：仿驾驶舱的装饰与状态面板。心率随 Aliya 回复实时波动；氧气值每 50 小时一个周期，降到 10% 时 Aliya 会自己打开制氧机补满，不用担心她憋着～
-- **输入框**：支持多行输入，点击右侧 **MEDIA** 图标可上传图片。
+![驾驶舱状态面板](/images/aliya-web-cockpit.webp)
+
+- **面板区**：仿驾驶舱的装饰与状态面板，包含状态条与功能开关：
+  - **HRM（心率监测）**：控制心率数字与波形动画的开关，心率会随 Aliya 回复实时波动。
+  - **EOG（制氧机）**：氧气值每 50 小时一个周期，可手动开启补氧；降到 10% 时 Aliya 也会自动打开制氧机补满，不用担心她憋着～
+  - **RADIO 与调频滑块**：打开 RADIO 开关后会播放无线电白噪音，向右拖动 GHz 调频滑块至高频段可调到隐藏曲目。
+- **输入框**：支持多行输入，默认 `Enter` 换行，`Ctrl + Enter` 或 `Shift + Enter` 发送，按 `Esc` 可关闭当前弹窗或图片灯箱。点击右侧 **MEDIA** 图标可上传图片。
 
 ## Operation：主设置面板
 
@@ -96,7 +106,16 @@ Aliya Web 是基于社区智能体的 Aliya 网页聊天终端，界面仿照原
 
 电脑端点击顶部 **Settings**（手机端在底部抽屉切到「设置」页签）：
 
-![Settings 设置面板](/images/aliya-web-settings.webp)
+<div class="doc-media-pair">
+  <figure class="doc-figure">
+    <img loading="lazy" decoding="async" src="/images/aliya-web-settings.webp" alt="电脑端 Settings 设置面板" />
+    <figcaption>电脑端 Settings 弹窗</figcaption>
+  </figure>
+  <figure class="doc-figure">
+    <img loading="lazy" decoding="async" src="/images/aliya-web-mobile-settings.webp" alt="手机端设置页签" class="phone-shot" />
+    <figcaption>手机端底部抽屉「设置」页签</figcaption>
+  </figure>
+</div>
 
 - **鉴权 Token**：粘贴新 Token 后点击「保存」或按回车验证生效，留空则保持当前 Token。
 - **背景音乐**：内置 7 首曲目（Letter / Aliya / Drift / Response / Astral Sunset / Stars' Annihilation / Tranquil Repose），选「不播放」可关闭。
