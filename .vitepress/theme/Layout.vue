@@ -212,16 +212,89 @@ function normalizePathname(href: string): string {
   }
 }
 
-function playPageEnter() {
+function playPageEnter(hasHash = false) {
   if (typeof document === 'undefined' || prefersReducedMotion()) return
   const root = document.documentElement
-  root.classList.remove('ls-route-leaving', 'ls-route-entering')
+  root.classList.remove('ls-route-leaving', 'ls-route-entering', 'ls-route-entering-hash')
   void root.offsetWidth
-  root.classList.add('ls-route-entering')
+  const cls = hasHash ? 'ls-route-entering-hash' : 'ls-route-entering'
+  root.classList.add(cls)
   window.clearTimeout(enterTimer)
   enterTimer = window.setTimeout(() => {
-    root.classList.remove('ls-route-entering')
+    root.classList.remove('ls-route-entering', 'ls-route-entering-hash')
   }, 440)
+}
+
+function getStickyTopOffset(): number {
+  let bottom = 0
+  for (const sel of ['.VPNav', '.VPLocalNav']) {
+    const el = document.querySelector<HTMLElement>(sel)
+    if (!el) continue
+    const cs = window.getComputedStyle(el)
+    if (cs.display === 'none' || cs.visibility === 'hidden') continue
+    if (cs.position !== 'fixed' && cs.position !== 'sticky') continue
+    const top = Math.max(0, parseFloat(cs.top) || 0)
+    const h = el.getBoundingClientRect().height
+    if (h > 0 && top + h > bottom) bottom = top + h
+  }
+  return Math.round(bottom) + (window.innerWidth >= 1280 ? 20 : 16)
+}
+
+function resolveHashTarget(hash: string): HTMLElement | null {
+  if (!hash || hash === '#') return null
+  try {
+    return document.getElementById(decodeURIComponent(hash).slice(1))
+  } catch {
+    return null
+  }
+}
+
+function computeHashScrollTop(target: HTMLElement): number {
+  const paddingTop = parseFloat(window.getComputedStyle(target).paddingTop) || 0
+  return Math.max(
+    0,
+    Math.round(window.scrollY + target.getBoundingClientRect().top + paddingTop - getStickyTopOffset())
+  )
+}
+
+function scrollToHash(hash: string, options: { smooth?: boolean; restoreFromY?: number } = {}) {
+  const target = resolveHashTarget(hash)
+  if (!target) return
+  const destY = computeHashScrollTop(target)
+  const useSmooth = Boolean(options.smooth) && !prefersReducedMotion()
+  if (useSmooth && typeof options.restoreFromY === 'number') {
+    window.scrollTo({ left: 0, top: options.restoreFromY, behavior: 'instant' as ScrollBehavior })
+  }
+  window.scrollTo({
+    left: 0,
+    top: destY,
+    behavior: (useSmooth ? 'smooth' : 'instant') as ScrollBehavior,
+  })
+}
+
+function onSamePageAnchorClick(e: MouseEvent) {
+  if (e.button !== 0 || e.ctrlKey || e.shiftKey || e.altKey || e.metaKey) return
+  const target = e.target as Element | null
+  const link = target?.closest('a[href]') as HTMLAnchorElement | null
+  if (!link || link.closest('.vp-raw') || link.hasAttribute('download') || link.hasAttribute('target')) return
+
+  const href = link.getAttribute('href')
+  if (!href || !href.includes('#')) return
+  let url: URL
+  try {
+    url = new URL(href, link.baseURI)
+  } catch {
+    return
+  }
+  if (url.origin !== window.location.origin) return
+  if (normalizePathname(url.pathname) !== normalizePathname(window.location.pathname)) return
+  if (!url.hash || url.hash === '#') return
+
+  const startY = window.scrollY
+  const hash = url.hash
+  window.requestAnimationFrame(() => {
+    scrollToHash(hash, { smooth: true, restoreFromY: startY })
+  })
 }
 
 function finishSweep() {
@@ -385,7 +458,12 @@ onMounted(() => {
 
   void nextTick(() => {
     setupDocImageReveal()
-    window.requestAnimationFrame(() => syncSidebarRail(false))
+    window.requestAnimationFrame(() => {
+      syncSidebarRail(false)
+      if (window.location.hash) {
+        scrollToHash(window.location.hash, { smooth: false })
+      }
+    })
   })
 
   // Hook VitePress router for smooth leave -> enter page choreography
@@ -434,20 +512,34 @@ onMounted(() => {
     document.documentElement.classList.remove('ls-route-leaving')
     finishSweep()
 
+    let targetHash = ''
+    try {
+      targetHash = new URL(to, window.location.origin).hash
+    } catch {
+      targetHash = ''
+    }
+
     const nextPath = normalizePathname(to)
-    if (nextPath !== lastNavigatedPath) {
+    const pathChanged = nextPath !== lastNavigatedPath
+    if (pathChanged) {
       lastNavigatedPath = nextPath
-      playPageEnter()
+      playPageEnter(Boolean(targetHash))
     }
 
     void nextTick(() => {
-      window.requestAnimationFrame(() => syncSidebarRail(!lastSectionChanged))
+      window.requestAnimationFrame(() => {
+        syncSidebarRail(!lastSectionChanged)
+        if (targetHash) {
+          scrollToHash(targetHash, { smooth: !pathChanged })
+        }
+      })
     })
   }
 
   window.addEventListener('scroll', onScroll, { passive: true })
   window.addEventListener('resize', onResize, { passive: true })
   document.addEventListener('click', onSidebarInteraction)
+  document.addEventListener('click', onSamePageAnchorClick)
 })
 
 onUnmounted(() => {
@@ -460,6 +552,7 @@ onUnmounted(() => {
   window.removeEventListener('scroll', onScroll)
   window.removeEventListener('resize', onResize)
   document.removeEventListener('click', onSidebarInteraction)
+  document.removeEventListener('click', onSamePageAnchorClick)
 })
 </script>
 

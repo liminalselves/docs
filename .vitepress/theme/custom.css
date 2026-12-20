@@ -284,14 +284,39 @@ body {
     border-color 0.32s var(--ls-ease);
 }
 
-/* 跨页 / 同项目切页时的平滑退场与进场（仅透明度过渡，不加位移避免干扰锚点坐标计算） */
+/* 跨页 / 同项目切页时的平滑退场与进场 */
 .VPContent {
-  transition: opacity 0.14s ease-out;
+  transition:
+    opacity 0.14s ease-out,
+    transform 0.16s ease-out;
 }
 
 html.ls-route-leaving .VPContent {
   opacity: 0;
+  transform: translateY(-6px);
   pointer-events: none;
+}
+
+@keyframes ls-page-rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes ls-heading-rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 @keyframes ls-page-fade {
@@ -304,34 +329,63 @@ html.ls-route-leaving .VPContent {
 }
 
 html.ls-route-entering .VPDoc .content-container {
-  animation: ls-page-fade 0.24s var(--ls-ease) both;
+  animation: ls-page-rise 0.36s var(--ls-ease) both;
 }
 
 html.ls-route-entering .VPPage {
-  animation: ls-page-fade 0.24s var(--ls-ease) both;
+  animation: ls-page-fade 0.3s var(--ls-ease) both;
+}
+
+html.ls-route-entering .vp-doc h1 {
+  animation: ls-heading-rise 0.42s var(--ls-ease) both;
 }
 
 html.ls-route-entering .VPDocAsideOutline {
-  animation: ls-page-fade 0.24s 0.04s var(--ls-ease) both;
+  animation: ls-heading-rise 0.36s 0.05s var(--ls-ease) both;
 }
 
-/* 标题锚点定位预留顶栏高度，确保直达 #hash URL 时标题不被固定顶栏遮挡 */
+/* 带 #hash 锚点跳转进场仅做透明度淡入，避免位移影响锚点定位 */
+html.ls-route-entering-hash .VPDoc .content-container {
+  animation: ls-page-fade 0.22s var(--ls-ease) both;
+}
+
+/* 标题锚点定位贴合各端固定顶栏高度（标题文字紧接顶栏下方 16–20px，不残留上节内容） */
 .vp-doc :is(h1, h2, h3, h4, h5, h6) {
-  scroll-margin-top: 76px;
+  scroll-margin-top: 64px;
 }
 
 .vp-doc h2 {
-  scroll-margin-top: 52px;
+  scroll-margin-top: 40px;
 }
 
 @media (min-width: 960px) {
   .vp-doc :is(h1, h2, h3, h4, h5, h6) {
-    scroll-margin-top: 134px;
+    scroll-margin-top: 128px;
   }
 
   .vp-doc h2 {
-    scroll-margin-top: 110px;
+    scroll-margin-top: 104px;
   }
+}
+
+@media (min-width: 1280px) {
+  .vp-doc :is(h1, h2, h3, h4, h5, h6) {
+    scroll-margin-top: 84px;
+  }
+
+  .vp-doc h2 {
+    scroll-margin-top: 60px;
+  }
+}
+
+/* 修复移动端/平板端「本页目录」下拉面板中 1px 透明缝隙透出底层正文的问题 */
+.VPLocalNavOutlineDropdown .items {
+  gap: 0 !important;
+  background-color: var(--vp-c-bg-soft) !important;
+}
+
+.VPLocalNavOutlineDropdown .items .header {
+  border-bottom: 1px solid var(--vp-c-divider);
 }
 
 /* 锚点跳转目标标题微强调 */

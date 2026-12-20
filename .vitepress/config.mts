@@ -272,6 +272,7 @@ export default defineConfig({
   description: '阈界人格社区、Aliya Pet 桌面宠物与 Aliya Web 的使用文档',
   lang: 'zh-CN',
   cleanUrls: true,
+  scrollOffset: { selector: '.VPNavBar', padding: 20 },
   srcExclude: ['**/README.md'],
   sitemap: { hostname },
   lastUpdated: true,

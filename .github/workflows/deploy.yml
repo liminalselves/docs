@@ -51,8 +51,9 @@ jobs:
             git checkout --orphan deploy
           fi
 
-          # 清空分支上旧文件（含历史残留的 .vitepress 目录）
+          # 清空分支上旧文件（含历史残留的 .vitepress 目录）及未跟踪依赖（如 node_modules）
           git rm -rf . --quiet 2>/dev/null || true
+          git clean -fdx
 
           # 将构建产物复制到分支根目录
           cp -r /tmp/dist/. .
