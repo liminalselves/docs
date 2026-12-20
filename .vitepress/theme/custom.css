@@ -241,12 +241,32 @@ html.ls-theme-fade .VPFooter {
   transform: rotate(0deg) scale(1);
 }
 
+/* 移动端与平板顶栏主题按钮的日月图标切换（跟随 html.dark，首屏无闪烁） */
+.ls-nav-theme-btn .ls-icon-sun {
+  opacity: 1;
+  transform: rotate(0deg) scale(1);
+}
+
+.ls-nav-theme-btn .ls-icon-moon {
+  opacity: 0;
+  transform: rotate(-36deg) scale(0.75);
+}
+
+.dark .ls-nav-theme-btn .ls-icon-sun {
+  opacity: 0;
+  transform: rotate(36deg) scale(0.75);
+}
+
+.dark .ls-nav-theme-btn .ls-icon-moon {
+  opacity: 1;
+  transform: rotate(0deg) scale(1);
+}
+
 /* ==========================================================================
    页面切换与跨项目过渡编排
    ========================================================================== */
 
 html {
-  scroll-behavior: smooth;
   -webkit-tap-highlight-color: transparent;
 }
 
@@ -264,39 +284,14 @@ body {
     border-color 0.32s var(--ls-ease);
 }
 
-/* 跨页 / 同项目切页时的平滑退场与进场 */
+/* 跨页 / 同项目切页时的平滑退场与进场（仅透明度过渡，不加位移避免干扰锚点坐标计算） */
 .VPContent {
-  transition:
-    opacity 0.14s ease-out,
-    transform 0.16s ease-out;
+  transition: opacity 0.14s ease-out;
 }
 
 html.ls-route-leaving .VPContent {
   opacity: 0;
-  transform: translateY(-6px);
   pointer-events: none;
-}
-
-@keyframes ls-page-rise {
-  from {
-    opacity: 0;
-    transform: translateY(14px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-@keyframes ls-heading-rise {
-  from {
-    opacity: 0;
-    transform: translateY(8px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
 }
 
 @keyframes ls-page-fade {
@@ -309,19 +304,34 @@ html.ls-route-leaving .VPContent {
 }
 
 html.ls-route-entering .VPDoc .content-container {
-  animation: ls-page-rise 0.36s var(--ls-ease) both;
+  animation: ls-page-fade 0.24s var(--ls-ease) both;
 }
 
 html.ls-route-entering .VPPage {
-  animation: ls-page-fade 0.3s var(--ls-ease) both;
-}
-
-html.ls-route-entering .vp-doc h1 {
-  animation: ls-heading-rise 0.42s var(--ls-ease) both;
+  animation: ls-page-fade 0.24s var(--ls-ease) both;
 }
 
 html.ls-route-entering .VPDocAsideOutline {
-  animation: ls-heading-rise 0.36s 0.05s var(--ls-ease) both;
+  animation: ls-page-fade 0.24s 0.04s var(--ls-ease) both;
+}
+
+/* 标题锚点定位预留顶栏高度，确保直达 #hash URL 时标题不被固定顶栏遮挡 */
+.vp-doc :is(h1, h2, h3, h4, h5, h6) {
+  scroll-margin-top: 76px;
+}
+
+.vp-doc h2 {
+  scroll-margin-top: 52px;
+}
+
+@media (min-width: 960px) {
+  .vp-doc :is(h1, h2, h3, h4, h5, h6) {
+    scroll-margin-top: 134px;
+  }
+
+  .vp-doc h2 {
+    scroll-margin-top: 110px;
+  }
 }
 
 /* 锚点跳转目标标题微强调 */
@@ -373,6 +383,47 @@ html.ls-route-entering .VPDocAsideOutline {
   .VPNavBarMenuLink.active::after {
     transform: scaleX(1);
     opacity: 1;
+  }
+}
+
+/* 移动端顶栏紧凑节奏：搜索 + 主题切换 + 菜单三图标视觉等距对齐，并隐藏二级菜单中的重复开关 */
+@media (max-width: 767px) {
+  .VPNavBar .wrapper {
+    padding: 0 6px 0 20px !important;
+  }
+
+  .VPNavBar .content-body {
+    column-gap: 0 !important;
+  }
+
+  .VPNavBarSearch .DocSearch-Button {
+    width: 40px !important;
+    height: var(--vp-nav-height) !important;
+  }
+
+  .VPNavBarHamburger {
+    width: 44px !important;
+  }
+
+  .VPNavScreenAppearance {
+    display: none !important;
+  }
+}
+
+@media (max-width: 359px) {
+  .VPNavBar .wrapper {
+    padding: 0 4px 0 14px !important;
+  }
+
+  .VPNavBarTitle .title {
+    font-size: 14.5px !important;
+  }
+}
+
+/* 平板及窄桌面（768px–1279px）：直接露出顶栏主题按钮，隐藏只剩开关的「⋯」折叠菜单 */
+@media (min-width: 768px) and (max-width: 1279px) {
+  .VPNavBarExtra {
+    display: none !important;
   }
 }
 
@@ -609,9 +660,11 @@ html.ls-route-entering .VPDocAsideOutline {
   letter-spacing: 0.02em;
 }
 
-/* 文档内图片：清晰边框 + 优雅悬浮与滚动浮现 */
+/* 文档内图片：显式保留宽高比防加载位移 + 清晰边框与浮现 */
 .vp-doc img {
   display: block;
+  max-width: 100%;
+  height: auto;
   border-radius: 8px;
   border: 1px solid var(--vp-c-divider);
   box-shadow: var(--ls-shadow-card);

@@ -3,6 +3,83 @@ import path from 'node:path'
 import { defineConfig, type DefaultTheme } from 'vitepress'
 
 const hostname = 'https://docs.liminalselves.top'
+const publicDir = path.resolve(__dirname, '../public')
+const imageSizeCache = new Map<string, { width: number; height: number } | null>()
+
+function readImageSize(publicSrc: string): { width: number; height: number } | null {
+  if (!publicSrc.startsWith('/')) return null
+  const cleanPath = publicSrc.split(/[?#]/)[0]
+  if (imageSizeCache.has(cleanPath)) return imageSizeCache.get(cleanPath) ?? null
+
+  const filePath = path.join(publicDir, cleanPath.replace(/^\/+/, ''))
+  let size: { width: number; height: number } | null = null
+  try {
+    const buf = fs.readFileSync(filePath)
+    if (buf.length >= 30 && buf.toString('ascii', 0, 4) === 'RIFF' && buf.toString('ascii', 8, 12) === 'WEBP') {
+      const chunk = buf.toString('ascii', 12, 16)
+      if (chunk === 'VP8X') {
+        size = {
+          width: (buf[24] | (buf[25] << 8) | (buf[26] << 16)) + 1,
+          height: (buf[27] | (buf[28] << 8) | (buf[29] << 16)) + 1,
+        }
+      } else if (chunk === 'VP8 ' && buf[23] === 0x9d && buf[24] === 0x01 && buf[25] === 0x2a) {
+        size = {
+          width: buf.readUInt16LE(26) & 0x3fff,
+          height: buf.readUInt16LE(28) & 0x3fff,
+        }
+      } else if (chunk === 'VP8L' && buf[20] === 0x2f) {
+        const bits = buf.readUInt32LE(21)
+        size = {
+          width: (bits & 0x3fff) + 1,
+          height: ((bits >> 14) & 0x3fff) + 1,
+        }
+      }
+    } else if (buf.length >= 24 && buf.readUInt32BE(0) === 0x89504e47) {
+      size = {
+        width: buf.readUInt32BE(16),
+        height: buf.readUInt32BE(20),
+      }
+    } else if (buf.length >= 4 && buf[0] === 0xff && buf[1] === 0xd8) {
+      let offset = 2
+      while (offset + 9 < buf.length) {
+        if (buf[offset] !== 0xff) break
+        const marker = buf[offset + 1]
+        if (marker === 0xd9 || marker === 0xda) break
+        const len = buf.readUInt16BE(offset + 2)
+        if (
+          marker >= 0xc0 &&
+          marker <= 0xcf &&
+          marker !== 0xc4 &&
+          marker !== 0xc8 &&
+          marker !== 0xcc
+        ) {
+          size = {
+            height: buf.readUInt16BE(offset + 5),
+            width: buf.readUInt16BE(offset + 7),
+          }
+          break
+        }
+        offset += 2 + len
+      }
+    }
+  } catch {
+    size = null
+  }
+  imageSizeCache.set(cleanPath, size)
+  return size
+}
+
+function injectHtmlImageDimensions(html: string): string {
+  if (!html.includes('<img')) return html
+  return html.replace(/<img\b([^>]*?)(\s*\/?)>/gi, (full, attrs: string, selfClose: string) => {
+    if (/\bwidth\s*=|\bheight\s*=/i.test(attrs)) return full
+    const srcMatch = attrs.match(/\bsrc\s*=\s*["']([^"']+)["']/i)
+    if (!srcMatch) return full
+    const size = readImageSize(srcMatch[1])
+    if (!size) return full
+    return `<img${attrs} width="${size.width}" height="${size.height}"${selfClose}>`
+  })
+}
 
 const communitySidebar: DefaultTheme.SidebarItem[] = [
   {
@@ -207,12 +284,32 @@ export default defineConfig({
       const defaultImage = md.renderer.rules.image
       md.renderer.rules.image = (tokens, idx, options, env, self) => {
         const token = tokens[idx]
-        if (token && !token.attrGet('decoding')) {
-          token.attrSet('decoding', 'async')
+        if (token) {
+          if (!token.attrGet('decoding')) {
+            token.attrSet('decoding', 'async')
+          }
+          if (!token.attrGet('width') && !token.attrGet('height')) {
+            const src = token.attrGet('src')
+            const size = src ? readImageSize(src) : null
+            if (size) {
+              token.attrSet('width', String(size.width))
+              token.attrSet('height', String(size.height))
+            }
+          }
         }
         return defaultImage
           ? defaultImage(tokens, idx, options, env, self)
           : self.renderToken(tokens, idx, options)
+      }
+
+      for (const ruleName of ['html_block', 'html_inline'] as const) {
+        const prevRule = md.renderer.rules[ruleName]
+        md.renderer.rules[ruleName] = (tokens, idx, options, env, self) => {
+          const rendered = prevRule
+            ? prevRule(tokens, idx, options, env, self)
+            : tokens[idx].content
+          return injectHtmlImageDimensions(rendered)
+        }
       }
     },
   },

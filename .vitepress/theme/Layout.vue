@@ -7,7 +7,20 @@ import ImageLightbox from './ImageLightbox.vue'
 const { Layout } = DefaultTheme
 const route = useRoute()
 const router = useRouter()
-const { frontmatter, isDark } = useData()
+const { frontmatter, isDark, site, theme } = useData()
+
+const showCompactThemeToggle = computed(
+  () =>
+    Boolean(site.value.appearance) &&
+    site.value.appearance !== 'force-dark' &&
+    site.value.appearance !== 'force-auto'
+)
+
+const themeSwitchTitle = computed(() =>
+  isDark.value
+    ? theme.value.lightModeSwitchTitle || '切换到浅色模式'
+    : theme.value.darkModeSwitchTitle || '切换到深色模式'
+)
 
 type SectionId = 'home' | 'community' | 'aliya-pet' | 'aliya-web' | 'help'
 
@@ -71,7 +84,7 @@ function prefersReducedMotion(): boolean {
 /* ==========================================================================
    1. 黑白天切换动画（VitePress 官方 toggle-appearance + View Transitions API）
    ========================================================================== */
-provide('toggle-appearance', async (event?: MouseEvent) => {
+async function toggleAppearance(event?: MouseEvent) {
   if (typeof document === 'undefined' || typeof window === 'undefined') {
     isDark.value = !isDark.value
     return
@@ -97,9 +110,17 @@ provide('toggle-appearance', async (event?: MouseEvent) => {
   let x = event?.clientX ?? 0
   let y = event?.clientY ?? 0
   if (!x && !y) {
-    const switchEl = document.querySelector<HTMLElement>('.VPSwitchAppearance')
-    if (switchEl) {
-      const r = switchEl.getBoundingClientRect()
+    const candidates = [
+      document.querySelector<HTMLElement>('.ls-nav-theme-btn'),
+      document.querySelector<HTMLElement>('.VPSwitchAppearance'),
+    ]
+    const visibleTrigger = candidates.find((el) => {
+      if (!el) return false
+      const r = el.getBoundingClientRect()
+      return r.width > 0 && r.height > 0
+    })
+    if (visibleTrigger) {
+      const r = visibleTrigger.getBoundingClientRect()
       x = r.left + r.width / 2
       y = r.top + r.height / 2
     } else {
@@ -143,7 +164,9 @@ provide('toggle-appearance', async (event?: MouseEvent) => {
   } finally {
     delete document.documentElement.dataset.vt
   }
-})
+}
+
+provide('toggle-appearance', toggleAppearance)
 
 /* ==========================================================================
    2. 顶部阅读进度条 + 切页扫光编排
@@ -367,7 +390,9 @@ onMounted(() => {
 
   // Hook VitePress router for smooth leave -> enter page choreography
   const prevBeforeLoad = router.onBeforePageLoad
+  const prevAfterLoad = router.onAfterPageLoad
   const prevAfterChange = router.onAfterRouteChange
+  let lastNavigatedPath = normalizePathname(route.path)
 
   router.onBeforePageLoad = async (to: string) => {
     if (prevBeforeLoad) {
@@ -392,9 +417,15 @@ onMounted(() => {
         document.documentElement.classList.remove('ls-route-leaving')
       }, 900)
 
-      await new Promise<void>((resolve) => window.setTimeout(resolve, 95))
+      await new Promise<void>((resolve) => window.setTimeout(resolve, 75))
       if (seq !== navSeq) return
     }
+  }
+
+  router.onAfterPageLoad = async (to: string) => {
+    if (prevAfterLoad) await prevAfterLoad(to)
+    window.clearTimeout(leaveSafetyTimer)
+    document.documentElement.classList.remove('ls-route-leaving')
   }
 
   router.onAfterRouteChange = async (to: string) => {
@@ -402,7 +433,13 @@ onMounted(() => {
     window.clearTimeout(leaveSafetyTimer)
     document.documentElement.classList.remove('ls-route-leaving')
     finishSweep()
-    playPageEnter()
+
+    const nextPath = normalizePathname(to)
+    if (nextPath !== lastNavigatedPath) {
+      lastNavigatedPath = nextPath
+      playPageEnter()
+    }
+
     void nextTick(() => {
       window.requestAnimationFrame(() => syncSidebarRail(!lastSectionChanged))
     })
@@ -447,6 +484,49 @@ onUnmounted(() => {
       >
         <span class="ls-progress-fill" :style="{ transform: `scaleX(${progress})` }" />
       </div>
+    </template>
+
+    <!-- 移动端与平板顶栏直接露出的明暗切换图标按钮（不隐藏在二级菜单中） -->
+    <template #nav-bar-content-after>
+      <button
+        v-if="showCompactThemeToggle"
+        type="button"
+        class="ls-nav-theme-btn"
+        :title="themeSwitchTitle"
+        :aria-label="themeSwitchTitle"
+        :aria-pressed="isDark"
+        @click="toggleAppearance"
+      >
+        <span class="ls-nav-theme-icon" aria-hidden="true">
+          <svg
+            class="ls-icon-sun"
+            viewBox="0 0 24 24"
+            width="18"
+            height="18"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.75"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <circle cx="12" cy="12" r="4" />
+            <path d="M12 2.5v2M12 19.5v2M5.28 5.28l1.42 1.42M17.3 17.3l1.42 1.42M2.5 12h2M19.5 12h2M5.28 18.72l1.42-1.42M17.3 6.7l1.42-1.42" />
+          </svg>
+          <svg
+            class="ls-icon-moon"
+            viewBox="0 0 24 24"
+            width="18"
+            height="18"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.75"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+          </svg>
+        </span>
+      </button>
     </template>
 
     <!-- 左侧目录顶部：极简纯排版项目头（无卡片/无圆点/无重复切换栏） -->
@@ -578,5 +658,95 @@ onUnmounted(() => {
     height 0.26s var(--ls-ease),
     opacity 0.18s ease,
     background-color 0.24s ease;
+}
+
+/* 移动端与平板顶栏主题切换按钮（与搜索、菜单图标同频对齐） */
+.ls-nav-theme-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: var(--vp-nav-height);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--vp-c-text-1);
+  cursor: pointer;
+  flex-shrink: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.ls-nav-theme-icon {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  transition:
+    background-color 0.18s ease,
+    transform 0.18s var(--ls-ease),
+    color 0.2s ease;
+}
+
+.ls-nav-theme-btn:active .ls-nav-theme-icon {
+  transform: scale(0.9);
+  background-color: color-mix(in srgb, var(--vp-c-text-1) 8%, transparent);
+}
+
+.ls-nav-theme-btn:focus-visible .ls-nav-theme-icon {
+  outline: 2px solid var(--vp-c-brand-1);
+  outline-offset: 1px;
+}
+
+.ls-icon-sun,
+.ls-icon-moon {
+  position: absolute;
+  transition:
+    opacity 0.26s var(--ls-ease),
+    transform 0.36s var(--ls-ease);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .ls-nav-theme-btn:hover .ls-nav-theme-icon {
+    background-color: color-mix(in srgb, var(--vp-c-text-1) 6%, transparent);
+  }
+}
+
+/* 平板端（768px–1279px）：替代折叠的「⋯」菜单，以细分隔线承接导航栏 */
+@media (min-width: 768px) and (max-width: 1279px) {
+  .ls-nav-theme-btn {
+    width: auto;
+    height: 36px;
+    padding-left: 12px;
+    margin-left: 8px;
+  }
+
+  .ls-nav-theme-btn::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 1px;
+    height: 20px;
+    background-color: var(--vp-c-divider);
+  }
+}
+
+@media (min-width: 768px) and (max-width: 960px) {
+  .ls-nav-theme-btn {
+    padding-left: 8px;
+    margin-left: 4px;
+  }
+}
+
+/* 桌面端（>= 1280px）交还 VitePress 原生切换开关 */
+@media (min-width: 1280px) {
+  .ls-nav-theme-btn {
+    display: none;
+  }
 }
 </style>
