@@ -1,109 +1,224 @@
+import fs from 'node:fs'
+import path from 'node:path'
 import { defineConfig, type DefaultTheme } from 'vitepress'
 
 const hostname = 'https://docs.liminalselves.top'
 
-const sidebar: DefaultTheme.Sidebar = [
+const communitySidebar: DefaultTheme.SidebarItem[] = [
   {
     text: '开始使用',
     items: [
-      { text: '注册与登录', link: '/guide/getting-started' },
-      { text: '社区规范', link: '/guide/rules' },
+      { text: '注册与登录', link: '/community/getting-started' },
+      { text: '社区规范', link: '/community/rules' },
     ]
   },
   {
-    text: '阈界人格社区（Misskey）',
+    text: '社区功能',
     items: [
-      { text: '功能一览', link: '/guide/features' },
-      { text: '帖子与时间线', link: '/guide/posts' },
-      { text: '消息与通知', link: '/guide/messages' },
-      {
-        text: '智能体',
-        collapsed: false,
-        items: [
-          { text: '游玩入门', link: '/guide/agent/quick-start' },
-          { text: '聊天与会话', link: '/guide/agent/chat' },
-          { text: '对话语法', link: '/guide/agent/syntax' },
-          { text: '主动消息', link: '/guide/agent/proactive' },
-          { text: '记忆', link: '/guide/agent/memory' },
-          { text: '创作角色', link: '/guide/agent/create' },
-          { text: '世界书', link: '/guide/agent/worldbook' },
-          { text: '规则', link: '/guide/agent/rules' },
-          { text: '正则与表情包', link: '/guide/agent/regex-stickers' },
-          { text: '对话风格', link: '/guide/agent/styles' },
-          { text: '用量与额度', link: '/guide/agent/usage' },
-          { text: '智能体 FAQ', link: '/guide/agent/faq' },
-        ]
-      },
-      {
-        text: '内容与发布',
-        collapsed: true,
-        items: [
-          { text: '回应与表情符号', link: '/guide/misskey/reactions' },
-          { text: 'MFM 语法', link: '/guide/misskey/mfm' },
-          { text: '网盘', link: '/guide/misskey/drive' },
-        ]
-      },
-      {
-        text: '浏览与整理',
-        collapsed: true,
-        items: [
-          { text: '频道', link: '/guide/misskey/channels' },
-          { text: '列表与天线', link: '/guide/misskey/lists-antennas' },
-          { text: '便签与收藏', link: '/guide/misskey/clips-favorites' },
-        ]
-      },
-      {
-        text: '创作与娱乐',
-        collapsed: true,
-        items: [
-          { text: '图集', link: '/guide/misskey/gallery' },
-          { text: '页面与 Play', link: '/guide/misskey/pages-play' },
-          { text: '内置游戏', link: '/guide/misskey/games' },
-          { text: '成就与头像挂件', link: '/guide/misskey/achievements' },
-        ]
-      },
-      {
-        text: '平台与设置',
-        collapsed: true,
-        items: [
-          { text: '界面、主题与小工具', link: '/guide/misskey/ui-themes' },
-          { text: '设置与隐私', link: '/guide/misskey/settings-privacy' },
-        ]
-      },
-      { text: '官方 App', link: '/guide/clients/official' },
+      { text: '功能一览', link: '/community/features' },
+      { text: '帖子与时间线', link: '/community/posts' },
+      { text: '消息与通知', link: '/community/messages' },
     ]
   },
   {
-    text: 'Aliya Web',
+    text: '智能体',
+    collapsed: false,
     items: [
-      { text: '介绍与使用', link: '/guide/aliya-web' },
+      { text: '游玩入门', link: '/community/agent/quick-start' },
+      { text: '聊天与会话', link: '/community/agent/chat' },
+      { text: '对话语法', link: '/community/agent/syntax' },
+      { text: '主动消息', link: '/community/agent/proactive' },
+      { text: '记忆', link: '/community/agent/memory' },
+      { text: '创作角色', link: '/community/agent/create' },
+      { text: '世界书', link: '/community/agent/worldbook' },
+      { text: '规则', link: '/community/agent/rules' },
+      { text: '正则与表情包', link: '/community/agent/regex-stickers' },
+      { text: '对话风格', link: '/community/agent/styles' },
+      { text: '用量与额度', link: '/community/agent/usage' },
+      { text: '智能体常见问题', link: '/community/agent/faq' },
     ]
   },
   {
-    text: '第三方应用',
+    text: '内容与整理',
+    collapsed: true,
     items: [
-      { text: '第三方应用', link: '/guide/third-party' },
+      { text: '回应与表情符号', link: '/community/misskey/reactions' },
+      { text: 'MFM 语法', link: '/community/misskey/mfm' },
+      { text: '网盘', link: '/community/misskey/drive' },
+      { text: '频道', link: '/community/misskey/channels' },
+      { text: '列表与天线', link: '/community/misskey/lists-antennas' },
+      { text: '便签与收藏', link: '/community/misskey/clips-favorites' },
     ]
   },
   {
-    text: '帮助',
+    text: '创作、娱乐与设置',
+    collapsed: true,
     items: [
-      { text: '从旧版迁移', link: '/guide/migration' },
-      { text: '常见问题', link: '/guide/faq' },
+      { text: '图集', link: '/community/misskey/gallery' },
+      { text: '页面与 Play', link: '/community/misskey/pages-play' },
+      { text: '内置游戏', link: '/community/misskey/games' },
+      { text: '成就与头像挂件', link: '/community/misskey/achievements' },
+      { text: '界面、主题与小工具', link: '/community/misskey/ui-themes' },
+      { text: '设置与隐私', link: '/community/misskey/settings-privacy' },
     ]
-  }
+  },
+  {
+    text: '客户端与迁移',
+    items: [
+      { text: '官方 App', link: '/community/clients/official' },
+      { text: '第三方应用', link: '/community/clients/third-party' },
+      { text: '从旧版迁移', link: '/community/migration' },
+    ]
+  },
 ]
+
+const aliyaPetSidebar: DefaultTheme.SidebarItem[] = [
+  {
+    text: '使用指南',
+    items: [
+      { text: '简介与安装', link: '/aliya-pet/' },
+      { text: '互动与玩法', link: '/aliya-pet/interaction' },
+      { text: 'AI 聊天与会话', link: '/aliya-pet/chat' },
+      { text: '外观与设置', link: '/aliya-pet/settings' },
+      { text: 'Windows 与 Android 端', link: '/aliya-pet/platforms' },
+      { text: '常见问题', link: '/aliya-pet/faq' },
+    ]
+  },
+  {
+    text: '关联文档',
+    items: [
+      { text: '注册社区账号', link: '/community/getting-started' },
+      { text: '智能体聊天与配置', link: '/community/agent/chat' },
+      { text: '全站常见问题', link: '/help/faq' },
+    ]
+  },
+]
+
+const aliyaWebSidebar: DefaultTheme.SidebarItem[] = [
+  {
+    text: '使用指南',
+    items: [
+      { text: '介绍与使用', link: '/aliya-web/' },
+    ]
+  },
+  {
+    text: '关联文档',
+    items: [
+      { text: '注册社区账号', link: '/community/getting-started' },
+      { text: '智能体聊天与配置', link: '/community/agent/chat' },
+      { text: '全站常见问题', link: '/help/faq' },
+    ]
+  },
+]
+
+const helpSidebar: DefaultTheme.SidebarItem[] = [
+  {
+    text: '排查与规范',
+    items: [
+      { text: '全站常见问题', link: '/help/faq' },
+      { text: '智能体常见问题', link: '/community/agent/faq' },
+      { text: 'Aliya Pet 常见问题', link: '/aliya-pet/faq' },
+      { text: '社区规范', link: '/community/rules' },
+      { text: '从旧版迁移', link: '/community/migration' },
+    ]
+  },
+  {
+    text: '项目文档',
+    items: [
+      { text: '阈界人格社区', link: '/community/getting-started' },
+      { text: 'Aliya Pet', link: '/aliya-pet/' },
+      { text: 'Aliya Web', link: '/aliya-web/' },
+    ]
+  },
+]
+
+/** 重构前 /guide/* 路径的静态跳转映射，避免官网与历史外链 404。 */
+const legacyRedirects: Record<string, string> = {
+  '/guide/getting-started': '/community/getting-started',
+  '/guide/rules': '/community/rules',
+  '/guide/features': '/community/features',
+  '/guide/posts': '/community/posts',
+  '/guide/messages': '/community/messages',
+  '/guide/migration': '/community/migration',
+  '/guide/clients/official': '/community/clients/official',
+  '/guide/third-party': '/community/clients/third-party',
+  '/guide/aliya-web': '/aliya-web/',
+  '/guide/faq': '/help/faq',
+  '/guide/agent/quick-start': '/community/agent/quick-start',
+  '/guide/agent/chat': '/community/agent/chat',
+  '/guide/agent/syntax': '/community/agent/syntax',
+  '/guide/agent/proactive': '/community/agent/proactive',
+  '/guide/agent/memory': '/community/agent/memory',
+  '/guide/agent/create': '/community/agent/create',
+  '/guide/agent/worldbook': '/community/agent/worldbook',
+  '/guide/agent/rules': '/community/agent/rules',
+  '/guide/agent/regex-stickers': '/community/agent/regex-stickers',
+  '/guide/agent/styles': '/community/agent/styles',
+  '/guide/agent/usage': '/community/agent/usage',
+  '/guide/agent/faq': '/community/agent/faq',
+  '/guide/misskey/reactions': '/community/misskey/reactions',
+  '/guide/misskey/mfm': '/community/misskey/mfm',
+  '/guide/misskey/drive': '/community/misskey/drive',
+  '/guide/misskey/channels': '/community/misskey/channels',
+  '/guide/misskey/lists-antennas': '/community/misskey/lists-antennas',
+  '/guide/misskey/clips-favorites': '/community/misskey/clips-favorites',
+  '/guide/misskey/gallery': '/community/misskey/gallery',
+  '/guide/misskey/pages-play': '/community/misskey/pages-play',
+  '/guide/misskey/games': '/community/misskey/games',
+  '/guide/misskey/achievements': '/community/misskey/achievements',
+  '/guide/misskey/ui-themes': '/community/misskey/ui-themes',
+  '/guide/misskey/settings-privacy': '/community/misskey/settings-privacy',
+}
+
+function redirectHtml(target: string): string {
+  const safeTarget = target.replace(/"/g, '&quot;')
+  const canonical = `${hostname}${target}`
+  return `<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <title>正在跳转…</title>
+  <link rel="canonical" href="${canonical}">
+  <meta name="robots" content="noindex">
+  <meta http-equiv="refresh" content="0; url=${safeTarget}">
+  <script>location.replace(${JSON.stringify(target)} + location.search + location.hash);</script>
+</head>
+<body>
+  <p>页面已迁移至 <a href="${safeTarget}">${safeTarget}</a>。</p>
+</body>
+</html>
+`
+}
 
 export default defineConfig({
   title: '阈界人格',
-  description: '阈界人格社区与相关项目的使用文档',
+  description: '阈界人格社区、Aliya Pet 桌面宠物与 Aliya Web 的使用文档',
   lang: 'zh-CN',
   cleanUrls: true,
   srcExclude: ['**/README.md'],
   sitemap: { hostname },
   lastUpdated: true,
 
+  markdown: {
+    image: {
+      lazyLoading: true,
+    },
+    config(md) {
+      const defaultImage = md.renderer.rules.image
+      md.renderer.rules.image = (tokens, idx, options, env, self) => {
+        const token = tokens[idx]
+        if (token && !token.attrGet('decoding')) {
+          token.attrSet('decoding', 'async')
+        }
+        return defaultImage
+          ? defaultImage(tokens, idx, options, env, self)
+          : self.renderToken(tokens, idx, options)
+      }
+    },
+  },
+
   head: [
+    ['meta', { name: 'viewport', content: 'width=device-width, initial-scale=1.0, viewport-fit=cover' }],
     ['link', { rel: 'icon', type: 'image/jpeg', href: '/logo.jpg' }],
     ['meta', { property: 'og:type', content: 'website' }],
     ['meta', { property: 'og:site_name', content: '阈界人格文档' }],
@@ -122,25 +237,47 @@ export default defineConfig({
     ]
   },
 
+  buildEnd(siteConfig) {
+    for (const [from, to] of Object.entries(legacyRedirects)) {
+      const rel = from.replace(/^\/+/, '')
+      const outFile = path.join(siteConfig.outDir, `${rel}.html`)
+      fs.mkdirSync(path.dirname(outFile), { recursive: true })
+      fs.writeFileSync(outFile, redirectHtml(to), 'utf8')
+    }
+  },
+
   themeConfig: {
-    logo: '/logo.jpg',
+    logo: {
+      light: '/brand/mark-dark.webp',
+      dark: '/brand/mark-light.webp',
+      alt: '阈界人格',
+    },
     siteTitle: '阈界人格文档',
 
     nav: [
       { text: '首页', link: '/' },
-      { text: '社区文档', link: '/guide/getting-started' },
-      { text: '从旧版迁移', link: '/guide/migration' },
-      { text: '常见问题', link: '/guide/faq' },
+      { text: '社区', link: '/community/getting-started', activeMatch: '^/community/' },
+      { text: 'Aliya Pet', link: '/aliya-pet/', activeMatch: '^/aliya-pet/' },
+      { text: 'Aliya Web', link: '/aliya-web/', activeMatch: '^/aliya-web/' },
+      { text: '常见问题', link: '/help/faq', activeMatch: '^/help/' },
       {
         text: '相关链接',
         items: [
-          { text: 'Misskey 服务器', link: 'https://misskey.liminalselves.top/' },
+          { text: '阈界人格官网', link: 'https://www.liminalselves.top' },
+          { text: '阈界人格社区', link: 'https://misskey.liminalselves.top/' },
+          { text: '官方 Android App', link: 'https://misskey.liminalselves.top/app' },
+          { text: 'Aliya Pet 官网', link: 'https://aliyapet.liminalselves.top' },
           { text: 'Aliya Web', link: 'https://aliya.liminalselves.top' },
         ]
       }
     ],
 
-    sidebar,
+    sidebar: {
+      '/community/': communitySidebar,
+      '/aliya-pet/': aliyaPetSidebar,
+      '/aliya-web/': aliyaWebSidebar,
+      '/help/': helpSidebar,
+    },
 
     outline: {
       level: [2, 3],
@@ -177,8 +314,8 @@ export default defineConfig({
     returnToTopLabel: '回到顶部',
 
     footer: {
-      message: '阈界人格 | 产品文档',
-      copyright: '官方 Q 群：519308434'
+      message: '阈界人格产品文档',
+      copyright: '阈界人格项目组 · Liminal Selves'
     }
   }
 })

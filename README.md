@@ -49,41 +49,43 @@ server {
 
 ## 项目结构
 
+按项目划分顶层目录，各项目在 `.vitepress/config.mts` 中配置独立的侧边栏；构建阶段 `buildEnd` 会为历史 `/guide/*` 链接生成静态跳转页，避免外部旧链接失效。
+
 ```
 docs/
 ├── .vitepress/
-│   ├── config.mts           # 站点配置（导航、侧边栏、搜索、sitemap、OG）
-│   └── theme/               # 主题扩展样式
+│   ├── config.mts           # 站点配置（分项目导航、侧边栏、搜索、sitemap、旧路径跳转）
+│   └── theme/               # 主题样式与自定义首页（HomeView.vue）
 ├── .github/workflows/       # CI：构建并推送 dist 至 deploy 分支
 ├── public/
-│   └── images/              # 文档图片（WebP）
-├── guide/                   # 文档正文（按项目组织：阈界人格社区 / Aliya Web / 客户端）
+│   ├── brand/               # 浅/深色透明品牌标志与首页角色图
+│   └── images/              # 文档截图（WebP）
+├── community/               # 阈界人格社区（Misskey）
 │   ├── getting-started.md   # 注册与登录
 │   ├── rules.md             # 社区规范
-│   ├── posts.md             # 帖子与时间线
-│   ├── agent/               # 智能体（核心功能：游玩/聊天/语法/主动消息/记忆/创作/世界书/正则表情包/风格/用量/FAQ）
-│   ├── misskey/             # Misskey 功能各页（回应/MFM/网盘/频道/列表天线/便签/图集/页面Play/游戏/成就/界面/设置）
-│   ├── clients/             # 客户端（官方客户端、第三方应用）
-│   ├── messages.md          # 消息与通知
 │   ├── features.md          # 功能一览
-│   ├── aliya-web.md         # Aliya Web
-│   ├── third-party.md       # 第三方应用
-│   ├── migration.md         # 从旧版 Aliya Bot 迁移
-│   └── faq.md               # 常见问题
+│   ├── posts.md             # 帖子与时间线
+│   ├── messages.md          # 消息与通知
+│   ├── agent/               # 智能体（12 篇）
+│   ├── misskey/             # 社区进阶功能（12 篇）
+│   ├── clients/             # 客户端（官方 App、第三方应用）
+│   └── migration.md         # 从旧版 Aliya Bot 迁移
+├── aliya-pet/               # Aliya Pet 桌面宠物
+│   ├── index.md             # 简介与安装
+│   ├── interaction.md       # 互动与玩法
+│   ├── chat.md              # AI 聊天与会话
+│   ├── settings.md          # 外观与设置
+│   ├── platforms.md         # Windows 与 Android 端说明
+│   └── faq.md               # Aliya Pet 常见问题
+├── aliya-web/               # Aliya Web 聊天终端
+│   └── index.md             # 介绍与使用
+├── help/                    # 公共帮助
+│   └── faq.md               # 全站常见问题与联系项目组
 └── index.md                 # 首页
 ```
 
 ## 写作约定
 
-- 新增章节时在 `guide/` 下建独立 md 文件，并同步更新 `config.mts` 的 `sidebar`。
-- 图片统一放 `public/images/`，使用语义化英文文件名，截图导出为 WebP（质量 90）。
-
-## 功能特性
-
-- 多页面语义化 URL（cleanUrls）
-- 分组侧边栏导航与上下页导航
-- 全文本地搜索（Ctrl+K）
-- 暗色 / 亮色主题切换
-- 页内目录（TOC）
-- sitemap 与 Open Graph 分享卡片
-- 响应式移动端适配
+- 新增页面放入对应项目目录，并同步更新 `.vitepress/config.mts` 中该项目的侧边栏配置。
+- 图片统一放 `public/images/`，使用语义化英文文件名（按项目前缀命名，如 `aliya-pet-*.webp`），截图导出为 WebP（质量 90）。
+- 文风保持平实简洁，按实际功能与界面文案描述，不使用营销化修辞。
